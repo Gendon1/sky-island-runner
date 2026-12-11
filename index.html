@@ -206,7 +206,7 @@ function init(){
  for(let i=0;i<70;i++){const s=new T.Sprite(new T.SpriteMaterial({map:softT,transparent:true,depthWrite:false}));s.visible=false;scene.add(s);parts.push({s,life:0,max:1,v:new T.Vector3(),size:.5})}
  for(let i=0;i<NSEG;i++)segs.push(makeSeg());
  segs.forEach(sg=>sg.fl.traverse(o=>{if(o.isMesh)o.castShadow=false}));bgIslands.forEach(g=>g.traverse(o=>{if(o.isMesh)o.castShadow=false}));
- player=buildPlayer();player.children.slice().forEach(c=>player.remove(c));limbs=[];mon=buildMonster();board=buildBoard();
+ player=buildPlayer();player.children.slice().forEach(c=>player.remove(c));limbs=[];mon=buildMonster();if(mon.userData.b)mon.userData.b.visible=false;board=buildBoard();
  
  const onModel=gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.material=o.material.clone();o.material.envMapIntensity=.18;if(o.material.color)o.material.color.set(0xaebfd2)}});m.rotation.y=0;m.scale.setScalar(1.1);modelRoot=m;const fb=n=>{let r=null;m.traverse(o=>{if(o.isBone&&o.name.toLowerCase().endsWith(n))r=o});return r};rig={sp:fb('spine'),lu:fb('leftupleg'),ll:fb('leftleg'),ru:fb('rightupleg'),rl:fb('rightleg'),la:fb('leftarm'),ra:fb('rightarm'),lf:fb('leftforearm'),rf:fb('rightforearm')};if(!rig.lu||!rig.la)rig=null;
   const clip=gl.animations.find(a=>a.name==='Run')||gl.animations[0];mixer=new T.AnimationMixer(m);runAct=mixer.clipAction(clip);runAct.play();const ic=gl.animations.find(a=>a.name==='Idle');if(ic){idleAct=mixer.clipAction(ic);idleAct.play();idleAct.setEffectiveWeight(0)}player.children.forEach(c=>c.visible=false);const pv=new T.Group();pv.position.y=1;m.position.y=-1;pv.add(m);player.add(pv);somer=pv};
@@ -219,7 +219,7 @@ function init(){
   const mp=new T.Group();mp.add(m);mon.add(mp);mon.userData.b.visible=false;
   monMixer=new T.AnimationMixer(m);const cl=gl.animations.find(a=>/run/i.test(a.name))||gl.animations[0];monRun=monMixer.clipAction(cl);monRun.play();const bc=gl.animations.find(a=>/bite/i.test(a.name));if(bc){monBite=monMixer.clipAction(bc);monBite.setLoop(T.LoopRepeat,Infinity);monBite.timeScale=1.2}};
  
- const wb=atob($('wolfdata').textContent.trim()),wa=new Uint8Array(wb.length);for(let i=0;i<wb.length;i++)wa[i]=wb.charCodeAt(i);new GLTFLoader().parse(wa.buffer,'',onMon,()=>{});
+ const wb=atob($('wolfdata').textContent.trim()),wa=new Uint8Array(wb.length);for(let i=0;i<wb.length;i++)wa[i]=wb.charCodeAt(i);new GLTFLoader().parse(wa.buffer,'',onMon,()=>{if(mon.userData.b)mon.userData.b.visible=true});
  clock=new T.Clock();reset(true);$('loading').style.display='none';animate()}
 function placeBg(g,first){g.position.set(g.userData.side*rr(24,60),rr(-10,6),first?rr(-260,10):-270)}
 
