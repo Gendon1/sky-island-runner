@@ -206,11 +206,11 @@ function init(){
  for(let i=0;i<70;i++){const s=new T.Sprite(new T.SpriteMaterial({map:softT,transparent:true,depthWrite:false}));s.visible=false;scene.add(s);parts.push({s,life:0,max:1,v:new T.Vector3(),size:.5})}
  for(let i=0;i<NSEG;i++)segs.push(makeSeg());
  segs.forEach(sg=>sg.fl.traverse(o=>{if(o.isMesh)o.castShadow=false}));bgIslands.forEach(g=>g.traverse(o=>{if(o.isMesh)o.castShadow=false}));
- player=buildPlayer();mon=buildMonster();board=buildBoard();
+ player=buildPlayer();player.children.forEach(c=>c.visible=false);mon=buildMonster();board=buildBoard();
  
  const onModel=gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.material=o.material.clone();o.material.envMapIntensity=.18;if(o.material.color)o.material.color.set(0xaebfd2)}});m.rotation.y=0;m.scale.setScalar(1.1);modelRoot=m;const fb=n=>{let r=null;m.traverse(o=>{if(o.isBone&&o.name.toLowerCase().endsWith(n))r=o});return r};rig={sp:fb('spine'),lu:fb('leftupleg'),ll:fb('leftleg'),ru:fb('rightupleg'),rl:fb('rightleg'),la:fb('leftarm'),ra:fb('rightarm'),lf:fb('leftforearm'),rf:fb('rightforearm')};if(!rig.lu||!rig.la)rig=null;
   const clip=gl.animations.find(a=>a.name==='Run')||gl.animations[0];mixer=new T.AnimationMixer(m);runAct=mixer.clipAction(clip);runAct.play();const ic=gl.animations.find(a=>a.name==='Idle');if(ic){idleAct=mixer.clipAction(ic);idleAct.play();idleAct.setEffectiveWeight(0)}player.children.forEach(c=>c.visible=false);const pv=new T.Group();pv.position.y=1;m.position.y=-1;pv.add(m);player.add(pv);somer=pv};
- (()=>{const sb=atob($('soldierdata').textContent.trim()),sa=new Uint8Array(sb.length);for(let i=0;i<sb.length;i++)sa[i]=sb.charCodeAt(i);new GLTFLoader().parse(sa.buffer,'',onModel,()=>toast('Failed to load character model'));})();
+ (()=>{const sb=atob($('soldierdata').textContent.trim()),sa=new Uint8Array(sb.length);for(let i=0;i<sb.length;i++)sa[i]=sb.charCodeAt(i);new GLTFLoader().parse(sa.buffer,'',onModel,()=>{player.children.forEach(c=>c.visible=true);toast('Failed to load character model')});})();
  const onMon=gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.material=o.material.clone();o.material.envMapIntensity=.8}});
   const sz=new T.Box3().setFromObject(m).getSize(new T.Vector3());if(!(sz.y>0&&isFinite(sz.y)))return;m.scale.setScalar(.85/sz.y);m.updateMatrixWorld(true);
   let hb=null,pb=null;m.traverse(o=>{if(o.isBone){const n=o.name.toLowerCase();if(n.includes('head'))hb=o;else if(n.includes('hip')||n.includes('pelvis'))pb=o}});
